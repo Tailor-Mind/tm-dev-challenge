@@ -59,8 +59,10 @@ end
 --- Teclas. Devuelve true si se la quedó, para que el juego no la vea.
 function D.teclado(tecla, R)
   if D.estado == "preguntando" then
-    if tecla == "1" then D.eleccion = "parar" end
-    if tecla == "2" then D.eleccion = "seguir" end
+    -- "kp1"/"kp2": el teclado numérico manda otro nombre de tecla que la fila
+    -- de arriba, y con él la pregunta no respondía (lo avisó un candidato).
+    if tecla == "1" or tecla == "kp1" then D.eleccion = "parar" end
+    if tecla == "2" or tecla == "kp2" then D.eleccion = "seguir" end
     -- LÖVE manda la misma pulsación por `keypressed` y por `textinput`. Sin esto,
     -- el 1 con el que eliges aparece escrito en el motivo.
     if D.eleccion then D.estado, D.ignorarTexto = "escribiendo", true end

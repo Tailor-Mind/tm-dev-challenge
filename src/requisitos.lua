@@ -71,6 +71,22 @@ local function anotarNuevos(lista, minutos)
   end
 end
 
+--- Al reanudar, `vistos` empieza vacío y el primer `estado` volvía a escribir
+--- todos los requisitos en el fichero. Se reconstruye desde lo que ya está escrito
+--- en esta partida (lo que sigue a su última cabecera `partida `id``).
+local function cargarVistos(run)
+  local f = io.open("entrega/REQUISITOS-RECIBIDOS.md", "r")
+  if not f then return end
+  local texto = f:read("*a") or ""
+  f:close()
+  local desde = 1
+  local marca = "partida `" .. run .. "`"
+  local i = texto:find(marca, 1, true)
+  while i do desde = i; i = texto:find(marca, i + 1, true) end
+  if not texto:find(marca, 1, true) then return end
+  for id in texto:sub(desde):gmatch("\n## %[([^%]]+)%]") do vistos[id] = true end
+end
+
 local function recordar()
   local f = io.open(MARCA, "w")
   if not f then return end
@@ -101,6 +117,7 @@ function R.reanudar(url)
   if not id or id == "" then return false end
 
   R.url, R.run, R.clave, R.estado = url, id, (clave or ""):gsub("%s", ""), "en marcha"
+  cargarVistos(id)
   pedir(base() .. "estado&run=" .. id, "estado")
   return true
 end

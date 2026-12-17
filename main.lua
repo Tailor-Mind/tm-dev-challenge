@@ -200,7 +200,7 @@ function love.keypressed(tecla)
   -- Los requisitos se trabajan pegándoselos a tu agente de uno en uno, y en un
   -- lienzo no se pueden seleccionar con el ratón. Cada número copia el suyo;
   -- C los copia todos, para cuando quieras el panorama completo.
-  local n = tonumber(tecla)
+  local n = tonumber((tecla:gsub("^kp", "")))
   if n and n >= 1 and n <= 9 then
     local texto = requisitos.comoTexto(n)
     if texto ~= "" then
